@@ -602,6 +602,17 @@ body.detailed #quotes-masthead h1 {
 #quotes-masthead h1 {
     text-shadow: 0 0 4px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 0, 0, 0.9);
 }
+/* TEMP: kill every outline and glow */
+.masthead h1,
+.masthead p,
+.note-body,
+.note-body p,
+.detailed-entry p,
+.view-switch select {
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+}
+.detailed-entry::after { box-shadow: none !important; }
 </style>
 </head>
 
