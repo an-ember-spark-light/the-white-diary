@@ -14,7 +14,10 @@
 
 * { box-sizing: border-box; }
 
-html { background: #000; }
+html {
+    background: #000;
+    zoom: 0.67;
+}
 
 body {
     --serif: "Fraunces", Georgia, "Times New Roman", serif;
@@ -494,10 +497,121 @@ body {
 .note-body p:last-child {
     margin-bottom: 0;
 }
+/* ---------- view switch ---------- */
+.view-switch {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: 16px;
+    z-index: 30;
+}
+.view-switch select {
+    appearance: none;
+    -webkit-appearance: none;
+    font: 500 0.85rem var(--sans, "Inter", sans-serif);
+    color: #eef2f6;
+    padding: 9px 34px 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(210, 205, 230, 0.3);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23eef2f6' stroke-width='1.5'/%3E%3C/svg%3E")
+        no-repeat right 14px center,
+        rgba(4, 6, 18, 0.75);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+.view-switch select:focus-visible { outline: 2px solid rgba(220, 210, 245, 0.75); outline-offset: 2px; }
+.view-switch select option { background: #0a0d1c; color: #eef2f6; }
+
+#detailed-container { display: none; }
+body.detailed #quotes-container { display: none; }
+body.detailed #detailed-container { display: block; max-width: 1100px; margin: 0 auto; }
+
+.detailed-entry {
+    padding: 0 0 clamp(22px, 2.4vw, 32px);
+    margin: 0 0 clamp(22px, 2.4vw, 32px);
+    border-bottom: 1px solid rgba(210, 205, 230, 0.14);
+}
+.detailed-entry:last-child { border-bottom: 0; }
+.detailed-entry p { margin: 0; }
+
+.d-date { font-size: 0.78rem; letter-spacing: 0.04em; color: rgba(235, 228, 240, 0.7); margin-bottom: 10px !important; }
+.d-story {
+    font-family: var(--serif);
+    font-variation-settings: "opsz" 36;
+    font-weight: 350;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(240, 235, 245, 0.92);
+    white-space: pre-line;
+}
+.d-quote {
+    margin-top: 34px !important;
+    font-family: var(--serif);
+    font-variation-settings: "opsz" 36;
+    font-style: italic;
+    font-weight: 350;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #fff;
+    white-space: pre-line;
+}
+
+body.detailed #quotes-masthead h1 { text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); }
+body.detailed #quotes-masthead h1,
+body.detailed #quotes-masthead p,
+body.detailed .detailed-entry p,
+body.detailed .view-switch select {
+    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+body.detailed #quotes-masthead h1 {
+    text-shadow:
+        0 0 3px rgba(0, 0, 0, 0.9),
+        1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000,
+        0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.svg-section .masthead h1,
+.svg-section .masthead p,
+.note-section .masthead h1,
+.note-body,
+.note-body p {
+    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.svg-section .masthead h1,
+.note-section .masthead h1 {
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+#quotes-masthead h1,
+#quotes-masthead p {
+    -webkit-text-stroke: 3px rgba(0, 0, 0, 0.85);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+#quotes-masthead h1 {
+    text-shadow: 0 0 4px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 0, 0, 0.9);
+}
 </style>
 </head>
 
 <body>
+<div class="view-switch">
+    <select id="view-select" aria-label="View" autocomplete="off">
+        <option value="compact" selected>Compact</option>
+        <option value="detailed">Detailed</option>
+    </select>
+</div>
 
 <div class="scene" aria-hidden="true">
 <svg xmlns="http://www.w3.org/2000/svg"
@@ -690,7 +804,7 @@ body {
 </div>
 
 <div class="page">
-    <header class="masthead">
+    <header class="masthead" id="quotes-masthead">
         <h1>An Ember Spark Light</h1>
         <p id="count"></p>
     </header>
@@ -698,6 +812,7 @@ body {
     <main id="quotes-container">
         <p class="status-message">Loading experiences…</p>
     </main>
+    <main id="detailed-container"></main>
 </div>
 
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Story">
@@ -810,8 +925,44 @@ function renderQuotes() {
 
     document.getElementById("count").textContent =
         quotes.length + (quotes.length === 1 ? " experience" : " experiences");
+    renderDetailed();
+}
+const detailedContainer = document.getElementById("detailed-container");
+
+function renderDetailed() {
+    detailedContainer.innerHTML = "";
+    quotes.forEach(item => {
+        const entry = document.createElement("article");
+        entry.className = "detailed-entry";
+
+        const date = document.createElement("p");
+        date.className = "d-date";
+        date.textContent = item.date;
+        entry.append(date);
+
+        if (typeof item.story === "string" && item.story.trim()) {
+            const story = document.createElement("p");
+            story.className = "d-story";
+            story.textContent = item.story;
+            entry.append(story);
+        }
+
+        const quote = document.createElement("p");
+        quote.className = "d-quote";
+        quote.textContent = "\u201C" + item.quote + "\u201D";
+        entry.append(quote);
+
+        detailedContainer.appendChild(entry);
+    });
 }
 
+const viewSelect = document.getElementById("view-select");
+viewSelect.value = "compact"; // always start in Compact
+viewSelect.addEventListener("change", () => {
+    if (reader.classList.contains("open")) closeReader();
+    document.body.classList.toggle("detailed", viewSelect.value === "detailed");
+    window.scrollTo(0, 0);
+});
 const readerScroll = document.getElementById("reader-scroll");
 
 function updateFade() {
