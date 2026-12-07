@@ -613,6 +613,12 @@ body.detailed #quotes-masthead h1 {
     text-shadow: none !important;
 }
 .detailed-entry::after { box-shadow: none !important; }
+body:has(.reader.open) .view-switch,
+body:has(.svg-reader.open) .view-switch {
+    display: none;
+}
+.reader figure { zoom: 1.4925; }              /* 1 / 0.67 */
+.reader-scroll { max-height: calc(78vh / 1.4925); }
 </style>
 </head>
 
