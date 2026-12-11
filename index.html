@@ -188,13 +188,12 @@ body {
     max-height: 78vh;
     overflow-y: auto;
     text-align: left;
-    scrollbar-width: none;          /* Firefox */
+    scrollbar-width: none;
     -ms-overflow-style: none;
     overscroll-behavior: contain;
 }
 .reader-scroll::-webkit-scrollbar { display: none; }
 
-/* fade only while there is more text below */
 .reader.has-more .reader-scroll {
     -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 130px), transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 130px), transparent 100%);
@@ -497,7 +496,6 @@ body {
 .note-body p:last-child {
     margin-bottom: 0;
 }
-/* ---------- view switch ---------- */
 .view-switch {
     position: fixed;
     top: max(14px, env(safe-area-inset-top));
@@ -619,6 +617,52 @@ body:has(.svg-reader.open) .view-switch {
 }
 .reader figure { zoom: 1.4925; }              /* 1 / 0.67 */
 .reader-scroll { max-height: calc(78vh / 1.4925); }
+
+.vid-section { padding-top: 0; padding-bottom: 120px; }
+
+#vid-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(12px, 1.4vw, 20px);
+}
+
+.vid-card {
+    appearance: none;
+    width: clamp(96px, 9vw, 130px);
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(210, 205, 230, 0.18);
+    border-radius: 14px;
+    background: rgba(4, 6, 18, 0.65);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.vid-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.vid-card:hover,
+.vid-card:focus-visible {
+    border-color: rgba(210, 205, 230, 0.7);
+    transform: translateY(-3px);
+    outline: none;
+}
+.vid-card:focus-visible { outline: 2px solid rgba(220, 210, 245, 0.75); outline-offset: 3px; }
+
+#vid-reader iframe {
+    display: block;
+    width: min(86vw, 115vh);
+    aspect-ratio: 4 / 3;
+    height: auto;
+    border: 0;
+    border-radius: 14px;
+    background: #000;
+    zoom: 1.4925;   /* cancels your html zoom: 0.67, same trick as .reader figure */
+}
 </style>
 </head>
 
@@ -851,12 +895,20 @@ body:has(.svg-reader.open) .view-switch {
 
 <section class="page svg-section" aria-label="SVG artwork gallery">
     <header class="masthead">
-        <h1>Reassurance of a better life</h1>
+        <h1>A Reassurance of a Better Life</h1>
         <p id="svg-count">Observation & Imagination</p>
     </header>
     <main id="svg-container">
     </main>
 
+</section>
+
+<section class="page vid-section" aria-label="Animated stories">
+    <header class="masthead">
+        <h1>A Suffering Worth a Lifetime</h1>
+        <p>Memories</p>
+    </header>
+    <main id="vid-container"></main>
 </section>
 
 <section class="page note-section" aria-label="A note to the reader">
@@ -892,6 +944,10 @@ body:has(.svg-reader.open) .view-switch {
 
 </div>
 
+<div class="svg-reader" id="vid-reader" role="dialog" aria-modal="true" aria-label="Animated story viewer">
+    <button class="svg-close" aria-label="Close">Close</button>
+    <iframe id="vid-frame" title="Animated story"></iframe>
+</div>
 <script>
 const container = document.getElementById("quotes-container");
 const body = document.body;
@@ -1258,7 +1314,68 @@ document.addEventListener("keydown", event => {
 
 loadSVGs();
 </script>
+<script>
+(async () => {
+    const grid  = document.getElementById("vid-container");
+    const vr    = document.getElementById("vid-reader");
+    const frame = document.getElementById("vid-frame");
+    const close = vr.querySelector(".svg-close");
+    let lastCard = null;
 
+    // allow "folder/name.svg", but block "..", absolute paths, full URLs and backslashes
+    const safePath = p =>
+        typeof p === "string" && p.length > 0 &&
+        !p.includes("..") && !p.includes("\\") &&
+        !p.startsWith("/") && !/^[a-z]+:/i.test(p);
 
+    try {
+        const res = await fetch("vid.json");
+        if (!res.ok) throw new Error("Could not load vid.json");
+        const data = await res.json();
+
+        Object.keys(data)
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .map(k => data[k])
+            .filter(x => x && safePath(x.file) && x.file.toLowerCase().endsWith(".svg")
+                         && safePath(x.thumb))
+            .forEach((item, i) => {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "vid-card";
+                card.setAttribute("aria-label", "Open animation " + (i + 1));
+
+                const img = document.createElement("img");
+                img.src = encodeURI(item.thumb);
+                img.alt = "";
+                img.loading = "lazy";
+                card.append(img);
+
+                card.addEventListener("click", () => {
+                    lastCard = card;
+                    frame.src = encodeURI(item.file);
+                    vr.classList.add("open");
+                    document.body.style.overflow = "hidden";
+                    close.focus({ preventScroll: true });
+                });
+                grid.appendChild(card);
+            });
+    } catch (e) {
+        console.error("Animated stories error:", e);
+    }
+
+    function closeVid() {
+        vr.classList.remove("open");
+        frame.removeAttribute("src");      // this is what stops the audio
+        document.body.style.overflow = "";
+        if (lastCard) lastCard.focus({ preventScroll: true });
+    }
+
+    close.addEventListener("click", closeVid);
+    vr.addEventListener("click", e => { if (e.target === vr) closeVid(); });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && vr.classList.contains("open")) closeVid();
+    });
+})();
+</script>
 </body>
 </html>
