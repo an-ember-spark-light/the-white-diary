@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid meet">
+  <style>
+  :root { background: #000; }
+  text { font-family: Georgia, serif; fill: #eef2f6; }
+  #start { cursor: pointer; }
+  #start rect { fill: #0b0f24; stroke: #d2cde6; stroke-opacity: .4; stroke-width: 2; }
+  #start:hover rect { stroke-opacity: 1; }
+</style>
+
+<defs>
+  <clipPath id="frameClip"><rect width="1200" height="900"/></clipPath>
+</defs>
+
+  <rect width="1200" height="900" fill="#000"/>
+
+  <!-- <g id="stage" opacity="0"><g id="strip"></g></g> -->
+  <g id="stage" opacity="0" clip-path="url(#frameClip)"><g id="strip"></g></g>
+
+  <g id="start">
+    <rect x="420" y="395" width="360" height="110" rx="55"/>
+    <text x="600" y="463" font-size="38" text-anchor="middle">Click here</text>
+  </g>
+  <script><![CDATA[
+    // ================= CONFIG =================
+    const pics = [
+      "2022-2024.png",
+      "highway.jpg",
+      "bun.jpg",
+      "lake.jpg",
+      "palm.jpg",
+      "temple.jpg",
+      "shirt.jpg",
+      "language.jpg",
+      "building.jpg",
+      "beautiful-memories.png"
+    ];
+    const audio = new Audio("Panda Po.mp3");
+
+    // SPEED = how fast the pictures move, in SVG units per second.
+    // One picture is 1200 units wide. Higher = faster, lower = slower.
+    //   250 -> 4.8 seconds per picture (a good match for 10 pictures and a 45s audio)
+    //   0   -> AUTO: speed is calculated so the pictures end exactly with the audio
+    const SPEED = 260;
+
+    const HOLD = 1000;   // ms the last picture stays still before fading
+    const FADE = 2000;   // ms for the final fade out (audio fades too)
+    // ==========================================
+
+    const W = 1200, H = 900;
+    const NS = "http://www.w3.org/2000/svg", XL = "http://www.w3.org/1999/xlink";
+    const $ = id => document.getElementById(id);
+    const strip = $("strip"), stage = $("stage"), start = $("start");
+
+    const distance = (pics.length - 1) * W;   // total distance the strip travels
+    let running = false;
+
+    function setHref(el, src) {
+      el.setAttribute("href", src);
+      el.setAttributeNS(XL, "href", src);
+    }
+
+    // Pictures are placed side by side: picture 0 at x=0, picture 1 at x=1200, ...
+    // (each is 1 unit wider than needed so no hairline gap shows between them)
+    pics.forEach((src, i) => {
+      const im = document.createElementNS(NS, "image");
+      setHref(im, src);
+      im.setAttribute("x", i * W);
+      im.setAttribute("width", W + 1);
+      im.setAttribute("height", H);
+      im.setAttribute("preserveAspectRatio", "xMidYMid slice");
+      strip.appendChild(im);
+    });
+
+    audio.preload = "auto";
+
+    function play() {
+      if (running) return;
+      running = true;
+      start.style.display = "none";
+      strip.setAttribute("transform", "translate(0 0)");
+      stage.setAttribute("opacity", 1);
+
+      audio.currentTime = 0;
+      audio.volume = 1;
+      audio.play().catch(() => {});
+
+      const begin = () => {
+        let moveMs;
+        if (SPEED > 0) {
+          moveMs = distance / SPEED * 1000;
+        } else {
+          const total = isFinite(audio.duration) ? audio.duration * 1000 : 45000;
+          moveMs = Math.max(total - HOLD - FADE, 1000);
+        }
+
+        const t0 = performance.now();
+        (function frame(now) {
+          const p = Math.min((now - t0) / moveMs, 1);
+          strip.setAttribute("transform", `translate(${-distance * p} 0)`);
+          if (p < 1) requestAnimationFrame(frame);
+          else setTimeout(fadeOut, HOLD);
+        })(t0);
+      };
+
+      if (isFinite(audio.duration) || SPEED > 0) begin();
+      else audio.addEventListener("loadedmetadata", begin, { once: true });
+    }
+
+    function fadeOut() {
+      const t0 = performance.now();
+      (function f(now) {
+        const p = Math.min((now - t0) / FADE, 1);
+        stage.setAttribute("opacity", 1 - p);
+        audio.volume = 1 - p;
+        if (p < 1) requestAnimationFrame(f);
+        else reset();
+      })(t0);
+    }
+
+    function reset() {
+      audio.pause();
+      audio.volume = 1;
+      stage.setAttribute("opacity", 0);
+      strip.setAttribute("transform", "translate(0 0)");
+      start.style.display = "";
+      running = false;
+    }
+
+    start.addEventListener("click", play);
+  ]]></script>
+</svg>
