@@ -1,5 +1,6 @@
 {
-  "1": { "file": "svg_vids/second_school.svg", "thumb": "svg_vids/lane.png" }, 
-  "2": { "file": "svg_vids/college.svg", "thumb": "svg_vids/road.jpg" },
-  "3": { "file": "svg_vids/old_house.svg", "thumb": "svg_vids/flowers.jpg" }
+  "1": { "file": "svg_vids/second_school.svg", "thumb": "svg_vids/lane.png" },
+  "2": { "file": "svg_vids/brawlstars.svg", "thumb": "svg_vids/pins.jpg" },
+  "3": { "file": "svg_vids/college.svg", "thumb": "svg_vids/road.jpg" },
+  "4": { "file": "svg_vids/old_house.svg", "thumb": "svg_vids/flowers.jpg" }
 }
