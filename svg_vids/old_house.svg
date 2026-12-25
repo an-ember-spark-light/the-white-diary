@@ -37,13 +37,13 @@
       "night.jpg",
       "so-long.png"
     ];
-    const audio = new Audio("Fits Bit.mp3");
+    const audio = new Audio("The Assassination of Jesse James by the Coward Robert Ford.mp3");
 
     // SPEED = how fast the pictures move, in SVG units per second.
     // One picture is 1200 units wide. Higher = faster, lower = slower.
     //   250 -> 4.8 seconds per picture (a good match for 10 pictures and a 45s audio)
     //   0   -> AUTO: speed is calculated so the pictures end exactly with the audio
-    const SPEED = 240;
+    const SPEED = 230;
 
     const HOLD = 1000;   // ms the last picture stays still before fading
     const FADE = 2000;   // ms for the final fade out (audio fades too)
