@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <!-- Complementary fills for the 4 enclosed areas -->
+  <rect width="1000" height="1000" fill="#FFFFFF" />
+  <g transform="rotate(180 500 500)">
+  <g stroke="none">
+    <!-- Upper half outer background: Dark Gray -->
+    <path
+      fill="#444444"
+      d="M 132 252
+         C 224 182, 360 122, 482 122
+         C 652 122, 834 260, 860 460
+         C 870 530, 876 595, 878 652
+         C 880 680, 876 688, 864 682
+         L 500 500
+         L 500 436
+         Z"
+    />
+
+    <!-- Upper half inner sector: Beige -->
+    <path
+      fill="#fff2cc"
+      d="M 500 436
+         L 500 252
+         C 500 235, 520 232, 548 240
+         C 645 268, 730 400, 730 551
+         Z"
+    />
+
+    <!-- Lower half outer background: Beige -->
+    <path
+      fill="#fff2cc"
+      d="M 500 500
+         L 136 318
+         C 124 312, 120 320, 122 348
+         C 124 405, 130 470, 140 540
+         C 166 740, 348 878, 518 878
+         C 640 878, 776 818, 868 748
+         L 500 564
+         Z"
+    />
+
+    <!-- Lower half inner sector: Dark Gray -->
+    <path
+      fill="#444444"
+      d="M 500 564
+         L 270 449
+         C 270 600, 355 732, 452 760
+         C 480 768, 500 765, 500 748
+         Z"
+    />
+  </g>
+
+  <!-- Single continuous curve outline -->
+  <path
+    d="M 132 252
+       C 224 182, 360 122, 482 122
+       C 652 122, 834 260, 860 460
+       C 870 530, 876 595, 878 652
+       C 880 680, 876 688, 864 682
+       L 136 318
+       C 124 312, 120 320, 122 348
+       C 124 405, 130 470, 140 540
+       C 166 740, 348 878, 518 878
+       C 640 878, 776 818, 868 748
+       L 270 449
+       C 270 600, 355 732, 452 760
+       C 480 768, 500 765, 500 748
+       L 500 252
+       C 500 235, 520 232, 548 240
+       C 645 268, 730 400, 730 551
+       Z"
+    fill="none"
+    stroke="#000000"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="105 270 1000 1000" width="1000" height="1000" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Endless</title>
+  <rect x="105" y="270" width="1000" height="1000" fill="#FFFFFF"/>
+
+  <g stroke="#1C1B1F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+
+    <line x1="492" y1="502" x2="758" y2="925"/>
+
+    <!-- EARTH figure (bottom)-->
+    <path d="M418 802 L409 860 L410 908 L413 952 L396 942 L396 920 L361 928 L364 951 L425 981 L440 970 L444 905 L437 870 L436 815 Z" fill="#444444"/>
+    <path d="M295 940 L400 912 L470 885 L600 820 L673 790 L677 796 L600 842 L500 892 L400 935 L322 958 Z" fill="#fff2cc"/>
+    <path d="M243 955 L262 958 L245 929 L283 911 L283 942 L296 938 L318 958 L332 960 L302 995 L370 1017 L436 1005 L341 1049 L312 1049 L261 1033 L249 1011 Z" fill="#fff2cc"/>
+    
+    <path d="M364 951 L360 918 L396 908 L396 942 Z" fill="#444444" stroke="none"/>
+    <path d="M364 951 L360 918 L396 908 L396 942" fill="none"/>
+    <path d="M483 752 L600 738 L601 770 L596 843 L547 873 L564 835 L581 766 L510 794 L487 775 Z" fill="#444444"/>
+
+    <!-- SKY figure (top): exact rotated/scaled copy of EARTH figure-->
+    <g transform="translate(662 602) rotate(186.51) scale(0.88) translate(-581 -840.5)" stroke-width="7.95">
+  
+      <path d="M418 802 L409 860 L410 908 L413 952 L396 942 L396 920 L361 928 L364 951 L425 981 L440 970 L444 905 L437 870 L436 815 Z" fill="#fff2cc"/>
+      <path d="M295 940 L400 912 L470 885 L600 820 L673 790 L677 796 L600 842 L500 892 L400 935 L322 958 Z" fill="#444444"/>
+      <path d="M243 955 L262 958 L245 929 L283 911 L283 942 L296 938 L318 958 L332 960 L302 995 L370 1017 L436 1005 L341 1049 L312 1049 L261 1033 L249 1011 Z" fill="#444444"/>
+      
+      <path d="M364 951 L360 918 L396 908 L396 942 Z" fill="#fff2cc" stroke="none"/>
+      <path d="M364 951 L360 918 L396 908 L396 942" fill="none"/>
+      <path d="M483 752 L600 738 L601 770 L596 843 L547 873 L564 835 L581 766 L510 794 L487 775 Z" fill="#fff2cc"/>
+    </g>
+
+  </g>
+</svg>
